@@ -20,6 +20,7 @@ python scaffold.py
 - [x] **8.** train_forced
 - [x] **9.** p_correct
 - [x] **10.** learning_curve
+- [x] **11.** train_error_correction
 
 ---
 

@@ -677,3 +677,91 @@ def learning_curve(n_a, n_list, rule="alpha", system="sum", n_nets=5, seed=0):
         "p_g": p_g_mean.tolist()
     }
 
+# Step 11 - train_error_correction
+def train_error_correction(A, labels, source, epochs=1):
+    """
+    Train the photoperceptron using Rosenblatt's later
+    error-correction learning procedure.
+
+    The machine starts with all A-unit values initialized to zero.
+    During each epoch, stimuli are processed sequentially.
+
+    If the correct response signal is not strictly greater than
+    the competing response signal, a mistake is recorded and the
+    active A-units of the correct response-set are reinforced,
+    while the active A-units of the other response-set are penalized.
+
+    Parameters
+    ----------
+    A : numpy.ndarray
+        Boolean activity array of shape (n, n_a), representing
+        the A-unit activity for each training stimulus.
+
+    labels : numpy.ndarray
+        Integer array of shape (n,), containing the correct
+        response for each stimulus (0 or 1).
+
+    source : numpy.ndarray
+        Integer array of shape (n_a,), assigning each A-unit
+        to response unit 0 or 1.
+
+    epochs : int, optional
+        Number of complete passes over the training stimuli.
+        Defaults to 1.
+
+    Returns
+    -------
+    tuple
+        V : numpy.ndarray
+            Float array of shape (n_a,) containing the final
+            values of all A-units.
+
+        mistakes : list
+            Python list containing the number of mistakes
+            made during each epoch.
+    """
+    # Convert inputs to NumPy arrays.
+    A = np.asarray(A, dtype=bool)
+    labels = np.asarray(labels, dtype=int)
+    source = np.asarray(source, dtype=int)
+
+    # Initialize all A-unit values to zero.
+    V = np.zeros(A.shape[1], dtype=float)
+
+    # Store the number of mistakes made during each epoch.
+    mistakes = []
+
+    # Perform the specified number of training passes.
+    for _ in range(epochs):
+        epoch_mistakes = 0
+
+        # Process each training stimulus in its original order.
+        for k in range(len(A)):
+            active = A[k]
+            correct_response = labels[k]
+            other_response = 1 - correct_response
+
+            # Calculate the sum signals received by both response units.
+            signal_correct = np.sum(
+                V[active & (source == correct_response)]
+            )
+
+            signal_other = np.sum(
+                V[active & (source == other_response)]
+            )
+
+            # Reinforce the machine only when it makes a mistake or a tie.
+            if signal_correct <= signal_other:
+                epoch_mistakes += 1
+
+                # Reinforce active A-units belonging to the correct response.
+                V[active & (source == correct_response)] += 1.0
+
+                # Penalize active A-units belonging to the other response.
+                V[active & (source == other_response)] -= 1.0
+
+        # Record the total mistakes made during this epoch.
+        mistakes.append(int(epoch_mistakes))
+
+    return V, mistakes
+

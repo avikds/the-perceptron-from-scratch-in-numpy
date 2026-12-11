@@ -56,3 +56,45 @@ def wire_a_units(n_a, n_s, x, y, rng):
 
     return C
 
+# Step 2 - a_activity
+def a_activity(C, stimuli, theta):
+    """
+    Determine which association units (A-units) fire for each stimulus.
+
+    An A-unit fires when the number of its active excitatory
+    connections minus its active inhibitory connections is
+    greater than or equal to the threshold.
+
+    Parameters
+    ----------
+    C : numpy.ndarray
+        Wiring matrix of shape (n_a, n_s).
+        +1 represents excitatory connections,
+        -1 represents inhibitory connections,
+         0 represents no connection.
+
+    stimuli : numpy.ndarray
+        Binary stimulus array of shape (n, n_s), where 1
+        represents a lit sensory point and 0 represents a dark one.
+        A single stimulus of shape (n_s,) is also accepted.
+
+    theta : int or float
+        Activation threshold for the A-units.
+
+    Returns
+    -------
+    numpy.ndarray
+        Boolean array of shape (n, n_a).
+        True indicates that an A-unit fires for a stimulus.
+    """
+    # Convert a single stimulus into a 2D array if necessary.
+    stimuli = np.atleast_2d(stimuli)
+
+    # Calculate the net input received by every A-unit.
+    # Excitatory connections contribute positively,
+    # while inhibitory connections contribute negatively.
+    net_input = stimuli @ C.T
+
+    # An A-unit fires when its net input meets or exceeds theta.
+    return net_input >= theta
+

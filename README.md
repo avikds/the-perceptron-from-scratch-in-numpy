@@ -11,6 +11,7 @@ python scaffold.py
 ## Steps
 
 - [x] **1.** wire_a_units
+- [x] **2.** a_activity
 
 ---
 

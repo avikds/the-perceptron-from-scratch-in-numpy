@@ -203,3 +203,43 @@ def overlap_p_c(A_first, A_second):
     # Return the overlap probability as a Python float.
     return float(both / first)
 
+# Step 5 - reinforce_alpha
+def reinforce_alpha(V, active, source, r):
+    """
+    Apply one reinforcement cycle of Rosenblatt's alpha system.
+
+    Active A-units belonging to the source-set of the dominant
+    response unit gain one unit of value. All other values
+    remain unchanged.
+
+    Parameters
+    ----------
+    V : numpy.ndarray
+        Float array of shape (n_a,) containing the current
+        values of all A-units.
+    active : numpy.ndarray
+        Boolean array of shape (n_a,) indicating which A-units
+        are active for the current stimulus.
+    source : numpy.ndarray
+        Integer array of shape (n_a,) specifying the response
+        unit associated with each A-unit.
+    r : int
+        Index of the dominant response unit.
+
+    Returns
+    -------
+    numpy.ndarray
+        A new float array containing the updated A-unit values.
+        The original V array is not modified.
+    """
+    # Create a copy to preserve the original values.
+    new_V = np.array(V, dtype=float, copy=True)
+
+    # Identify active A-units belonging to the dominant response unit.
+    reinforced = active & (source == r)
+
+    # Increase the value of each qualifying A-unit by one.
+    new_V[reinforced] += 1.0
+
+    return new_V
+

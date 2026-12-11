@@ -154,3 +154,52 @@ def p_a_theory(R, x, y, theta):
 
     return float(probability)
 
+# Step 4 - overlap_p_c
+def overlap_p_c(A_first, A_second):
+    """
+    Calculate the measured overlap probability (P_c) between
+    two groups of stimuli based on their A-unit activity.
+
+    For every pair of stimuli, count the A-units that respond
+    to the first stimulus and determine how many of those also
+    respond to the second stimulus.
+
+    Parameters
+    ----------
+    A_first : numpy.ndarray
+        Boolean or binary activity array of shape (n1, n_a)
+        representing A-unit activity for the first stimulus group.
+
+    A_second : numpy.ndarray
+        Boolean or binary activity array of shape (n2, n_a)
+        representing A-unit activity for the second stimulus group.
+
+    Returns
+    -------
+    float
+        The fraction of A-units active for the first stimulus
+        that are also active for the second stimulus, averaged
+        over all possible stimulus pairs.
+        Returns 0.0 if no A-unit responds to the first group.
+    """
+    # Convert inputs to boolean arrays.
+    A_first = np.asarray(A_first, dtype=bool)
+    A_second = np.asarray(A_second, dtype=bool)
+
+    # Count how many stimuli activate each A-unit in both groups.
+    first_counts = np.sum(A_first, axis=0)
+    second_counts = np.sum(A_second, axis=0)
+
+    # Count the total cases where an A-unit responds to both stimuli.
+    both = np.sum(first_counts * second_counts)
+
+    # Count all cases where an A-unit responds to a first-group stimulus.
+    first = np.sum(first_counts) * A_second.shape[0]
+
+    # Avoid division by zero when no A-unit responds to the first group.
+    if first == 0:
+        return 0.0
+
+    # Return the overlap probability as a Python float.
+    return float(both / first)
+

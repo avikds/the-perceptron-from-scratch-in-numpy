@@ -526,3 +526,154 @@ def p_correct(V, A, labels, source, system="sum"):
     # Return the mean classification score as a Python float.
     return float(np.mean(scores))
 
+# Step 10 - learning_curve
+def learning_curve(n_a, n_list, rule="alpha", system="sum", n_nets=5, seed=0):
+    """
+    Reproduce Rosenblatt's learning experiment for left- and right-side marks.
+
+    For each independent machine, randomly wire the A-units to the
+    retina, generate a fixed test set, and train the machine using
+    different numbers of left- and right-side training stimuli.
+
+    Measure the proportion of correct responses on both the training
+    stimuli (p_r) and the previously unseen test stimuli (p_g).
+
+    Parameters
+    ----------
+    n_a : int
+        Number of association units (A-units) in each machine.
+
+    n_list : iterable of int
+        Numbers of left-side and right-side training stimuli to test.
+        Each value n represents n left marks and n right marks.
+
+    rule : str, optional
+        Reinforcement system to use:
+        "alpha" or "gamma".
+        Defaults to "alpha".
+
+    system : str, optional
+        Response signal calculation method:
+        "sum" or "mean".
+        Defaults to "sum".
+
+    n_nets : int, optional
+        Number of independent machines to simulate.
+        Defaults to 5.
+
+    seed : int, optional
+        Base random seed. Machine m uses seed + m.
+        Defaults to 0.
+
+    Returns
+    -------
+    dict
+        Dictionary containing three lists:
+        "n"   : Number of training stimuli per class.
+        "p_r" : Mean training accuracy across all machines.
+        "p_g" : Mean test accuracy across all machines.
+    """
+    # Convert the training sizes to Python integers.
+    n_values = [int(n) for n in n_list]
+
+    # Initialize arrays to accumulate accuracy across machines.
+    p_r_sum = np.zeros(len(n_values), dtype=float)
+    p_g_sum = np.zeros(len(n_values), dtype=float)
+
+    # Simulate multiple independent photoperceptron machines.
+    for m in range(n_nets):
+
+        # Create a reproducible random number generator for this machine.
+        rng = np.random.default_rng(seed + m)
+
+        # Step 1: Randomly wire the A-units to the retina.
+        C = wire_a_units(n_a, 400, 10, 5, rng)
+
+        # Set the activation threshold.
+        theta = 3
+
+        # Assign alternating A-units to response units 0 and 1.
+        source = np.arange(n_a) % 2
+
+        # Step 2: Generate a fixed test dataset for this machine.
+        test_left = make_marks(200, 0, rng)
+        test_right = make_marks(200, 1, rng)
+
+        # Combine the left and right test stimuli.
+        test_stimuli = np.concatenate(
+            [test_left, test_right],
+            axis=0
+        )
+
+        # Assign the correct response labels.
+        test_labels = np.concatenate([
+            np.zeros(200, dtype=int),
+            np.ones(200, dtype=int)
+        ])
+
+        # Calculate the A-unit activity for the test dataset.
+        A_test = a_activity(C, test_stimuli, theta)
+
+        # Step 3: Evaluate each requested training-set size.
+        for idx, n in enumerate(n_values):
+
+            # Generate fresh training stimuli for both classes.
+            train_left = make_marks(n, 0, rng)
+            train_right = make_marks(n, 1, rng)
+
+            # Combine the training stimuli.
+            train_stimuli = np.concatenate(
+                [train_left, train_right],
+                axis=0
+            )
+
+            # Create the corresponding response labels.
+            train_labels = np.concatenate([
+                np.zeros(n, dtype=int),
+                np.ones(n, dtype=int)
+            ])
+
+            # Calculate A-unit activity for the training stimuli.
+            A_train = a_activity(C, train_stimuli, theta)
+
+            # Train the machine using the selected reinforcement rule.
+            V = train_forced(
+                A_train,
+                train_labels,
+                source,
+                rule=rule
+            )
+
+            # Measure accuracy on the training stimuli.
+            p_r = p_correct(
+                V,
+                A_train,
+                train_labels,
+                source,
+                system=system
+            )
+
+            # Measure accuracy on the unseen test stimuli.
+            p_g = p_correct(
+                V,
+                A_test,
+                test_labels,
+                source,
+                system=system
+            )
+
+            # Accumulate accuracy for averaging across machines.
+            p_r_sum[idx] += p_r
+            p_g_sum[idx] += p_g
+
+    # Calculate mean accuracy across all independent machines.
+    p_r_mean = p_r_sum / n_nets
+    p_g_mean = p_g_sum / n_nets
+
+    # Return the learning curve results.
+    return {
+        "n": n_values,
+        "p_r": p_r_mean.tolist(),
+        "p_g": p_g_mean.tolist()
+    }
+

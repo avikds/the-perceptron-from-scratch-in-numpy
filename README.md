@@ -19,6 +19,7 @@ python scaffold.py
 - [x] **7.** response_signals
 - [x] **8.** train_forced
 - [x] **9.** p_correct
+- [x] **10.** learning_curve
 
 ---
 

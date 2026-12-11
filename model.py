@@ -305,3 +305,88 @@ def reinforce_gamma(V, active, source, r):
 
     return new_V
 
+# Step 7 - response_signals
+def response_signals(V, A, source, system="sum"):
+    """
+    Calculate the signals received by the two response units.
+
+    Each response unit receives contributions only from its
+    active A-units, determined by the source array.
+
+    Parameters
+    ----------
+    V : numpy.ndarray
+        Float array of shape (n_a,) containing the values
+        assigned to all A-units.
+
+    A : numpy.ndarray
+        Boolean or binary activity array of shape (n, n_a).
+        A single stimulus of shape (n_a,) is also accepted.
+
+    source : numpy.ndarray
+        Integer array of shape (n_a,), where each entry
+        identifies the response unit (0 or 1) associated
+        with the corresponding A-unit.
+
+    system : str, optional
+        Calculation method:
+        "sum"  - Sum of the values of active A-units.
+        "mean" - Mean of the values of active A-units.
+        Defaults to "sum".
+
+    Returns
+    -------
+    numpy.ndarray
+        Float array of shape (n, 2), containing the signal
+        received by each response unit for every stimulus.
+
+    Raises
+    ------
+    ValueError
+        If system is neither "sum" nor "mean".
+    """
+    # Validate the requested calculation method.
+    if system not in ("sum", "mean"):
+        raise ValueError("system must be either 'sum' or 'mean'.")
+
+    # Convert inputs to appropriate NumPy array formats.
+    V = np.asarray(V, dtype=float)
+    A = np.atleast_2d(np.asarray(A, dtype=bool))
+    source = np.asarray(source)
+
+    # Initialize the response signal array.
+    n = A.shape[0]
+    signals = np.zeros((n, 2), dtype=float)
+
+    # Calculate the signal received by each response unit.
+    for r in range(2):
+        # Identify A-units belonging to the current response unit.
+        source_mask = source == r
+
+        # Identify active A-units belonging to this source-set.
+        active_mask = A[:, source_mask]
+
+        # Retrieve the values of the corresponding A-units.
+        active_values = V[source_mask]
+
+        # Calculate the total value contributed by active units.
+        total = np.sum(active_mask * active_values, axis=1)
+
+        if system == "sum":
+            # Use the total value as the response signal.
+            signals[:, r] = total
+
+        else:
+            # Count the active A-units for each stimulus.
+            count = np.sum(active_mask, axis=1)
+
+            # Calculate the mean, returning 0.0 when none are active.
+            signals[:, r] = np.divide(
+                total,
+                count,
+                out=np.zeros(n, dtype=float),
+                where=count > 0
+            )
+
+    return signals
+

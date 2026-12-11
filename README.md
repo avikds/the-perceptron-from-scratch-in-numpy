@@ -16,6 +16,7 @@ python scaffold.py
 - [x] **4.** overlap_p_c
 - [x] **5.** reinforce_alpha
 - [x] **6.** reinforce_gamma
+- [x] **7.** response_signals
 
 ---
 

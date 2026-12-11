@@ -15,6 +15,7 @@ python scaffold.py
 - [x] **3.** p_a_theory
 - [x] **4.** overlap_p_c
 - [x] **5.** reinforce_alpha
+- [x] **6.** reinforce_gamma
 
 ---
 

@@ -243,3 +243,65 @@ def reinforce_alpha(V, active, source, r):
 
     return new_V
 
+# Step 6 - reinforce_gamma
+def reinforce_gamma(V, active, source, r):
+    """
+    Apply one reinforcement cycle of Rosenblatt's gamma system.
+
+    Active A-units belonging to the source-set of response unit r
+    gain one unit of value. Inactive A-units in the same source-set
+    share the total cost equally.
+
+    The total value of the selected source-set remains unchanged.
+
+    Parameters
+    ----------
+    V : numpy.ndarray
+        Float array of shape (n_a,) containing the current
+        values of all A-units.
+    active : numpy.ndarray
+        Boolean array of shape (n_a,) indicating which A-units
+        are active for the current stimulus.
+    source : numpy.ndarray
+        Integer array of shape (n_a,) specifying the response
+        unit associated with each A-unit.
+    r : int
+        Index of the dominant response unit.
+
+    Returns
+    -------
+    numpy.ndarray
+        A new float array containing the updated A-unit values.
+        The original V array is not modified.
+    """
+    # Create a copy so that the original values remain unchanged.
+    new_V = np.array(V, dtype=float, copy=True)
+
+    # Identify all A-units belonging to the selected source-set.
+    source_mask = source == r
+
+    # Identify active and inactive A-units within this source-set.
+    active_mask = source_mask & active
+    inactive_mask = source_mask & ~active
+
+    # Count the total and active A-units in the source-set.
+    N_Ar = np.count_nonzero(source_mask)
+    N_ar = np.count_nonzero(active_mask)
+
+    # Count the inactive A-units in the source-set.
+    N_inactive = N_Ar - N_ar
+
+    # Reinforcement requires both active and inactive units.
+    # If either group is empty, no value changes.
+    if N_ar == 0 or N_inactive == 0:
+        return new_V
+
+    # Each active A-unit gains one unit of value.
+    new_V[active_mask] += 1.0
+
+    # Each inactive A-unit pays an equal share of the total gain.
+    cost_per_unit = N_ar / N_inactive
+    new_V[inactive_mask] -= cost_per_unit
+
+    return new_V
+

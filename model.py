@@ -98,3 +98,59 @@ def a_activity(C, stimuli, theta):
     # An A-unit fires when its net input meets or exceeds theta.
     return net_input >= theta
 
+# Step 3 - p_a_theory
+import math
+
+
+def p_a_theory(R, x, y, theta):
+    """
+    Calculate the theoretical probability that an A-unit fires.
+
+    The number of lit excitatory points follows a binomial
+    distribution with x trials and probability R. Similarly,
+    the number of lit inhibitory points follows an independent
+    binomial distribution with y trials and probability R.
+
+    An A-unit fires when e - i >= theta.
+
+    Parameters
+    ----------
+    R : float
+        Probability that a sensory point is lit (between 0 and 1).
+    x : int
+        Number of excitatory connections.
+    y : int
+        Number of inhibitory connections.
+    theta : int
+        Activation threshold.
+
+    Returns
+    -------
+    float
+        The probability that an A-unit fires.
+    """
+    probability = 0.0
+
+    # Iterate over all possible numbers of lit excitatory points.
+    for e in range(x + 1):
+        p_e = (
+            math.comb(x, e)
+            * R**e
+            * (1 - R)**(x - e)
+        )
+
+        # Iterate over all possible numbers of lit inhibitory points.
+        for i in range(y + 1):
+            # Include only combinations satisfying the firing threshold.
+            if e - i >= theta:
+                p_i = (
+                    math.comb(y, i)
+                    * R**i
+                    * (1 - R)**(y - i)
+                )
+
+                # Add the joint probability of this combination.
+                probability += p_e * p_i
+
+    return float(probability)
+

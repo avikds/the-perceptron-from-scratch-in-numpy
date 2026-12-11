@@ -457,3 +457,72 @@ def train_forced(A, labels, source, rule="alpha"):
 
     return V
 
+# Step 9 - p_correct
+def p_correct(V, A, labels, source, system="sum"):
+    """
+    Evaluate the classification performance of a frozen photoperceptron.
+
+    For each stimulus, compare the signal received by the correct
+    response unit with the signal received by the other response unit.
+
+    A correct preference scores 1.0, an exact tie scores 0.5,
+    and an incorrect preference scores 0.0.
+
+    Parameters
+    ----------
+    V : numpy.ndarray
+        Float array of shape (n_a,) containing the values
+        assigned to all A-units. These values remain unchanged.
+
+    A : numpy.ndarray
+        Boolean or binary activity array of shape (n, n_a).
+        A single stimulus of shape (n_a,) is also accepted.
+
+    labels : numpy.ndarray
+        Integer array of shape (n,) containing the correct
+        response for each stimulus (0 or 1).
+
+    source : numpy.ndarray
+        Integer array of shape (n_a,) assigning each A-unit
+        to its corresponding response unit.
+
+    system : str, optional
+        Response signal calculation method:
+        "sum"  - Sum of active A-unit values.
+        "mean" - Mean of active A-unit values.
+        Defaults to "sum".
+
+    Returns
+    -------
+    float
+        Mean classification score across all test stimuli.
+    """
+    # Calculate the signals received by both response units.
+    signals = response_signals(V, A, source, system=system)
+
+    # Convert labels into a NumPy array.
+    labels = np.asarray(labels, dtype=int)
+
+    # Handle an empty test set.
+    if len(labels) == 0:
+        return 0.0
+
+    # Generate indices for all stimuli.
+    stimulus_indices = np.arange(len(labels))
+
+    # Extract the signal of the correct response unit.
+    correct_signals = signals[stimulus_indices, labels]
+
+    # Extract the signal of the competing response unit.
+    other_signals = signals[stimulus_indices, 1 - labels]
+
+    # Assign scores based on the comparison of both signals.
+    scores = np.where(
+        correct_signals > other_signals,
+        1.0,
+        np.where(correct_signals == other_signals, 0.5, 0.0)
+    )
+
+    # Return the mean classification score as a Python float.
+    return float(np.mean(scores))
+

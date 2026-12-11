@@ -17,6 +17,7 @@ python scaffold.py
 - [x] **5.** reinforce_alpha
 - [x] **6.** reinforce_gamma
 - [x] **7.** response_signals
+- [x] **8.** train_forced
 
 ---
 

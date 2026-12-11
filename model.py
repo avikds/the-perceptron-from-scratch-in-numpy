@@ -390,3 +390,70 @@ def response_signals(V, A, source, system="sum"):
 
     return signals
 
+# Step 8 - train_forced
+def train_forced(A, labels, source, rule="alpha"):
+    """
+    Train the photoperceptron using forced responses.
+
+    The machine starts with all A-unit values set to zero.
+    Each stimulus is presented sequentially, and the correct
+    response is forced by the experimenter. The corresponding
+    reinforcement rule updates the A-unit values.
+
+    Parameters
+    ----------
+    A : numpy.ndarray
+        Boolean activity array of shape (n, n_a), representing
+        the A-unit activity for each training stimulus.
+
+    labels : numpy.ndarray
+        Integer array of shape (n,), containing the forced
+        correct response (0 or 1) for each stimulus.
+
+    source : numpy.ndarray
+        Integer array of shape (n_a,), assigning each A-unit
+        to its corresponding response unit.
+
+    rule : str, optional
+        Reinforcement system to use:
+        "alpha" - Rosenblatt's alpha reinforcement system.
+        "gamma" - Rosenblatt's gamma reinforcement system.
+        Defaults to "alpha".
+
+    Returns
+    -------
+    numpy.ndarray
+        Float array of shape (n_a,) containing the final
+        reinforced values of all A-units.
+
+    Raises
+    ------
+    ValueError
+        If the specified reinforcement rule is invalid.
+    """
+    # Validate the reinforcement rule.
+    if rule not in ("alpha", "gamma"):
+        raise ValueError("rule must be either 'alpha' or 'gamma'.")
+
+    # Ensure the inputs are NumPy arrays.
+    A = np.asarray(A, dtype=bool)
+    labels = np.asarray(labels)
+    source = np.asarray(source)
+
+    # Initialize all A-unit values to zero.
+    V = np.zeros(A.shape[1], dtype=float)
+
+    # Present each training stimulus sequentially.
+    for k in range(len(A)):
+        # Get the activity pattern and forced correct response.
+        active = A[k]
+        r = labels[k]
+
+        # Apply the selected reinforcement rule.
+        if rule == "alpha":
+            V = reinforce_alpha(V, active, source, r)
+        else:
+            V = reinforce_gamma(V, active, source, r)
+
+    return V
+
